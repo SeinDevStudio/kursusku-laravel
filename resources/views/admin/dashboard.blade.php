@@ -29,9 +29,41 @@
     </div>
     <div class="col-xl-3 col-sm-6 col-12">
         <div class="admin-stat-card admin-stat-accent">
-            <div class="admin-stat-label">Total Administrator</div>
-            <div class="admin-stat-value text-danger js-counter" data-target="{{ $stats['total_admins'] }}">{{ $stats['total_admins'] }}</div>
-            <div class="admin-stat-sub">Hak akses penuh</div>
+            <div class="admin-stat-label">Admin / Operator</div>
+            <div class="admin-stat-value text-danger">{{ $stats['total_admins'] }} <span class="fs-5 text-dark">/ {{ $stats['total_operators'] }}</span></div>
+            <div class="admin-stat-sub">Staf pengelola sistem</div>
+        </div>
+    </div>
+</div>
+
+<!-- Ringkasan Operasional Kursus & Peserta -->
+<div class="row g-3 mb-4">
+    <div class="col-xl-3 col-sm-6 col-12">
+        <div class="admin-stat-card">
+            <div class="admin-stat-label">Total Kursus</div>
+            <div class="admin-stat-value">{{ $stats['total_courses'] }}</div>
+            <div class="admin-stat-sub">{{ $stats['open_courses'] }} kursus sedang dibuka</div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-sm-6 col-12">
+        <div class="admin-stat-card">
+            <div class="admin-stat-label">Kursus Dibuka (Open)</div>
+            <div class="admin-stat-value text-success">{{ $stats['open_courses'] }}</div>
+            <div class="admin-stat-sub">Menerima pendaftaran</div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-sm-6 col-12">
+        <div class="admin-stat-card">
+            <div class="admin-stat-label">Total Peserta</div>
+            <div class="admin-stat-value">{{ $stats['total_participants'] }}</div>
+            <div class="admin-stat-sub">Participant terdaftar</div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-sm-6 col-12">
+        <div class="admin-stat-card">
+            <div class="admin-stat-label">Total Enrollment</div>
+            <div class="admin-stat-value text-danger">{{ $stats['total_enrollments'] }}</div>
+            <div class="admin-stat-sub">Pendaftaran aktif</div>
         </div>
     </div>
 </div>
@@ -67,6 +99,8 @@
                                 <td>
                                     @if ($recent->isAdmin())
                                         <span class="badge-kursusku-red">ADMIN</span>
+                                    @elseif ($recent->isOperator())
+                                        <span class="badge bg-warning text-dark fw-semibold">OPERATOR</span>
                                     @else
                                         <span class="badge bg-dark text-white">USER</span>
                                     @endif

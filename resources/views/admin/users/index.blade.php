@@ -30,6 +30,7 @@
                 <select name="role" class="form-select">
                     <option value="">Semua Role</option>
                     <option value="admin" @selected($role === 'admin')>ADMIN</option>
+                    <option value="operator" @selected($role === 'operator')>OPERATOR</option>
                     <option value="user" @selected($role === 'user')>USER</option>
                 </select>
             </div>
@@ -72,6 +73,8 @@
                         <td>
                             @if ($userItem->isAdmin())
                                 <span class="badge-kursusku-red">ADMIN</span>
+                            @elseif ($userItem->isOperator())
+                                <span class="badge bg-warning text-dark fw-semibold">OPERATOR</span>
                             @else
                                 <span class="badge bg-dark text-white">USER</span>
                             @endif

@@ -37,9 +37,24 @@ class User extends Authenticatable
         return $this->role === 'admin';
     }
 
+    public function isOperator(): bool
+    {
+        return $this->role === 'operator';
+    }
+
+    public function isStaff(): bool
+    {
+        return in_array($this->role, ['admin', 'operator'], true);
+    }
+
     public function isUser(): bool
     {
         return $this->role === 'user';
+    }
+
+    public function getRoleLabelAttribute(): string
+    {
+        return strtoupper((string) ($this->role ?: 'user'));
     }
 
     public function isActive(): bool

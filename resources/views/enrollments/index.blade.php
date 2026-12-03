@@ -53,7 +53,7 @@
                 </div>
                 <div class="d-flex align-items-center gap-3">
                     <span class="badge bg-light text-dark border px-3 py-2 fw-medium rounded-pill">
-                        {{ $enrollments->count() }} Data Enrollment
+                        {{ $enrollments->total() }} Data Enrollment
                     </span>
                     <a href="{{ route('enrollments.create') }}" class="btn-red">
                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
@@ -116,6 +116,15 @@
                     </tbody>
                 </table>
             </div>
+
+            @if ($enrollments->hasPages())
+                <div class="p-3 px-4 border-top d-flex flex-wrap justify-content-between align-items-center gap-2 bg-light">
+                    <div class="text-muted small">
+                        Menampilkan {{ $enrollments->firstItem() }}&ndash;{{ $enrollments->lastItem() }} dari {{ $enrollments->total() }} enrollment
+                    </div>
+                    {{ $enrollments->links() }}
+                </div>
+            @endif
         </div>
     </div>
 </section>

@@ -166,8 +166,8 @@
                                         required>
                                     <option value="">-- Pilih Course --</option>
                                     @foreach ($courses as $course)
-                                        <option value="{{ $course->id }}" @selected(old('course_id') == $course->id)>
-                                            {{ $course->code }} — {{ $course->name }}
+                                        <option value="{{ $course->id }}" @selected(old('course_id') == $course->id) @disabled($course->isFull())>
+                                            {{ $course->code }} — {{ $course->name }} (Sisa {{ $course->remainingQuota() }}/{{ $course->quota }} kursi)
                                         </option>
                                     @endforeach
                                 </select>

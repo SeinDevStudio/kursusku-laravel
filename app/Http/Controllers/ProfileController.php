@@ -4,6 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\Profile\UpdatePasswordRequest;
 use App\Http\Requests\Profile\UpdateProfileRequest;
+use App\Models\Course;
+use App\Models\Enrollment;
+use App\Models\Participant;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -14,8 +17,21 @@ class ProfileController extends Controller
 {
     public function dashboard(Request $request): View
     {
+        $user = $request->user();
+        $operationalStats = null;
+
+        if ($user->isStaff()) {
+            $operationalStats = [
+                'total_courses' => Course::count(),
+                'open_courses' => Course::where('status', 'open')->count(),
+                'total_participants' => Participant::count(),
+                'total_enrollments' => Enrollment::count(),
+            ];
+        }
+
         return view('dashboard.index', [
-            'user' => $request->user(),
+            'user' => $user,
+            'operationalStats' => $operationalStats,
         ]);
     }
 

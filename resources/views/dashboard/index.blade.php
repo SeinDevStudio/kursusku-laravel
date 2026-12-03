@@ -65,6 +65,8 @@
                     <div class="d-flex justify-content-center gap-2 mb-4">
                         @if ($user->isAdmin())
                             <span class="badge-kursusku-red">ADMIN</span>
+                        @elseif ($user->isOperator())
+                            <span class="badge bg-warning text-dark fw-semibold px-3 py-1 rounded-1">OPERATOR</span>
                         @else
                             <span class="badge bg-dark text-white px-3 py-1 rounded-1">USER</span>
                         @endif
@@ -99,6 +101,39 @@
 
             <!-- Account Details & Shortcuts -->
             <div class="col-lg-8 col-12">
+                @if (!empty($operationalStats))
+                    <div class="row g-3 mb-4">
+                        <div class="col-sm-6 col-md-3">
+                            <div class="admin-stat-card">
+                                <div class="admin-stat-label">Total Kursus</div>
+                                <div class="admin-stat-value">{{ $operationalStats['total_courses'] }}</div>
+                                <div class="admin-stat-sub"><a href="{{ route('courses.index') }}" class="text-danger text-decoration-none fw-semibold">Kelola Kursus &rarr;</a></div>
+                            </div>
+                        </div>
+                        <div class="col-sm-6 col-md-3">
+                            <div class="admin-stat-card">
+                                <div class="admin-stat-label">Kursus Open</div>
+                                <div class="admin-stat-value text-success">{{ $operationalStats['open_courses'] }}</div>
+                                <div class="admin-stat-sub">Siap pendaftaran</div>
+                            </div>
+                        </div>
+                        <div class="col-sm-6 col-md-3">
+                            <div class="admin-stat-card">
+                                <div class="admin-stat-label">Total Peserta</div>
+                                <div class="admin-stat-value">{{ $operationalStats['total_participants'] }}</div>
+                                <div class="admin-stat-sub"><a href="{{ route('participants.index') }}" class="text-danger text-decoration-none fw-semibold">Kelola Peserta &rarr;</a></div>
+                            </div>
+                        </div>
+                        <div class="col-sm-6 col-md-3">
+                            <div class="admin-stat-card">
+                                <div class="admin-stat-label">Enrollment</div>
+                                <div class="admin-stat-value text-danger">{{ $operationalStats['total_enrollments'] }}</div>
+                                <div class="admin-stat-sub"><a href="{{ route('enrollments.index') }}" class="text-danger text-decoration-none fw-semibold">Lihat Laporan &rarr;</a></div>
+                            </div>
+                        </div>
+                    </div>
+                @endif
+
                 <div class="courses-table-card mb-4">
                     <div class="courses-table-header">
                         <div>

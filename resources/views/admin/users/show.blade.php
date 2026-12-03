@@ -43,6 +43,8 @@
                     <div>
                         @if ($user->isAdmin())
                             <span class="badge-kursusku-red">ADMIN</span>
+                        @elseif ($user->isOperator())
+                            <span class="badge bg-warning text-dark fw-semibold">OPERATOR</span>
                         @else
                             <span class="badge bg-dark text-white">USER</span>
                         @endif

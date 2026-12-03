@@ -5,6 +5,9 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreUserRequest;
 use App\Http\Requests\Admin\UpdateUserRequest;
+use App\Models\Course;
+use App\Models\Enrollment;
+use App\Models\Participant;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -20,6 +23,11 @@ class UserController extends Controller
             'active_users' => User::where('is_active', true)->count(),
             'inactive_users' => User::where('is_active', false)->count(),
             'total_admins' => User::where('role', 'admin')->count(),
+            'total_operators' => User::where('role', 'operator')->count(),
+            'total_courses' => Course::count(),
+            'open_courses' => Course::where('status', 'open')->count(),
+            'total_participants' => Participant::count(),
+            'total_enrollments' => Enrollment::count(),
         ];
 
         $recentUsers = User::latest()->take(5)->get();
@@ -45,7 +53,7 @@ class UserController extends Controller
                         ->orWhere('username', 'like', "%{$q}%");
                 });
             })
-            ->when(in_array($role, ['admin', 'user'], true), function ($query) use ($role) {
+            ->when(in_array($role, ['admin', 'operator', 'user'], true), function ($query) use ($role) {
                 $query->where('role', $role);
             })
             ->when(in_array($status, ['active', 'inactive'], true), function ($query) use ($status) {

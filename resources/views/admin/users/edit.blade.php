@@ -33,8 +33,9 @@
             <div class="col-md-6">
                 <label for="role" class="form-label fw-semibold">Role Akun <span class="text-danger">*</span></label>
                 <select name="role" id="role" class="form-select @error('role') is-invalid @enderror" required>
-                    <option value="user" @selected(old('role', $user->role) === 'user')>USER</option>
+                    <option value="operator" @selected(old('role', $user->role) === 'operator')>OPERATOR</option>
                     <option value="admin" @selected(old('role', $user->role) === 'admin')>ADMIN</option>
+                    <option value="user" @selected(old('role', $user->role) === 'user')>USER</option>
                 </select>
                 @error('role')<div class="invalid-feedback">{{ $message }}</div>@enderror
             </div>

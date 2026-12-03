@@ -87,4 +87,29 @@ class AdminUserManagementTest extends TestCase
         $response->assertSessionHasErrors('status');
         $this->assertTrue($admin->fresh()->is_active);
     }
+
+    public function test_admin_can_create_and_filter_operator_account(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin', 'is_active' => true]);
+        $this->actingAs($admin);
+
+        $this->post('/admin/users', [
+            'name' => 'Operator Baru',
+            'username' => 'operatorbaru',
+            'email' => 'opbaru@kursusku.test',
+            'role' => 'operator',
+            'is_active' => '1',
+            'password' => 'StrongPass123!',
+            'password_confirmation' => 'StrongPass123!',
+        ])->assertRedirect('/admin/users');
+
+        $this->assertDatabaseHas('users', [
+            'email' => 'opbaru@kursusku.test',
+            'role' => 'operator',
+        ]);
+
+        $this->get('/admin/users?role=operator')
+            ->assertStatus(200)
+            ->assertSee('Operator Baru');
+    }
 }

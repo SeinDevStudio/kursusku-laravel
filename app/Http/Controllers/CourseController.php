@@ -7,94 +7,39 @@ use App\Http\Requests\UpdateCourseRequest;
 use App\Models\Course;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 
 class CourseController extends Controller
 {
-    private static array $courses = [
-        'WEB-01' => [
-            'code' => 'WEB-01',
-            'name' => 'Web Dasar',
-            'remaining' => 12,
-            'status' => 'open',
-            'description' => 'Belajar struktur HTML dan CSS dasar.'
-        ],
-        'PHP-01' => [
-            'code' => 'PHP-01',
-            'name' => 'PHP Dasar',
-            'remaining' => 8,
-            'status' => 'open',
-            'description' => 'Belajar variabel, function, form, dan logika PHP.'
-        ],
-        'LAR-01' => [
-            'code' => 'LAR-01',
-            'name' => 'Laravel Dasar',
-            'remaining' => 4,
-            'status' => 'open',
-            'description' => 'Belajar route, controller, Blade, dan MVC.'
-        ],
-    ];
-
-    public static function getCourses(): array
+    public function availability(string $course): JsonResponse
     {
-        return self::$courses;
-    }
+        $trimmed = trim($course);
 
-    public function availability($course): JsonResponse
-    {
-        $lookupKey = $this->resolveCourseCode((string) $course);
-
-        $courseData = Course::where('code', $lookupKey)->first();
+        $courseData = Course::query()
+            ->when(ctype_digit($trimmed), fn ($query) => $query->where('id', (int) $trimmed))
+            ->when(!ctype_digit($trimmed), fn ($query) => $query->where('code', strtoupper($trimmed)))
+            ->first();
 
         if (!$courseData) {
-            // Fallback ke data statis jika belum di-seed di DB
-            if (isset(self::$courses[$lookupKey])) {
-                $static = self::$courses[$lookupKey];
-                return response()->json([
-                    'course' => $static['name'],
-                    'code' => $static['code'],
-                    'remaining' => $static['remaining'],
-                    'status' => $static['status'],
-                ]);
-            }
-
             return response()->json([
                 'message' => 'Kursus tidak ditemukan.',
                 'status' => 'error',
             ], 404);
         }
 
-        if ($courseData->status !== 'open') {
-            return response()->json([
-                'course' => $courseData->name,
-                'code' => $courseData->code,
-                'remaining' => 0,
-                'status' => $courseData->status,
-            ]);
-        }
+        $registered = $courseData->registeredCount();
+        $remaining = $courseData->remainingQuota();
+        $isFull = $courseData->status === 'open' && $remaining <= 0;
 
         return response()->json([
             'course' => $courseData->name,
             'code' => $courseData->code,
-            'remaining' => $courseData->quota,
+            'quota' => $courseData->quota,
+            'registered' => $registered,
+            'remaining' => $courseData->status === 'open' ? $remaining : 0,
+            'is_full' => $isFull,
             'status' => $courseData->status,
         ]);
-    }
-
-    private function resolveCourseCode(string $course): string
-    {
-        $lookupKey = strtoupper(trim($course));
-
-        $slugMap = [
-            '1' => 'WEB-01',
-            '2' => 'PHP-01',
-            '3' => 'LAR-01',
-            'WEB-DASAR' => 'WEB-01',
-            'PHP-DASAR' => 'PHP-01',
-            'LARAVEL-DASAR' => 'LAR-01',
-            'LAR-01' => 'LAR-01',
-        ];
-
-        return $slugMap[$lookupKey] ?? $lookupKey;
     }
 
     public function index(Request $request)
@@ -103,6 +48,7 @@ class CourseController extends Controller
         $status = (string) $request->query('status', '');
 
         $courses = Course::query()
+            ->withCount(['enrollments as registered_count' => fn ($query) => $query->where('status', 'registered')])
             ->when($q !== '', function ($query) use ($q) {
                 $query->where(function ($subQuery) use ($q) {
                     $subQuery->where('code', 'like', "%{$q}%")
@@ -121,14 +67,16 @@ class CourseController extends Controller
 
     public function create()
     {
+        Gate::authorize('create', Course::class);
+
         return view('courses.create');
     }
 
     public function store(StoreCourseRequest $request)
     {
-        $data = $request->validated();
+        Gate::authorize('create', Course::class);
 
-        Course::create($data);
+        Course::create($request->validated());
 
         return redirect()
             ->route('courses.index')
@@ -137,19 +85,23 @@ class CourseController extends Controller
 
     public function show(Course $course)
     {
+        $course->loadCount(['enrollments as registered_count' => fn ($query) => $query->where('status', 'registered')]);
+
         return view('courses.show', compact('course'));
     }
 
     public function edit(Course $course)
     {
+        Gate::authorize('update', $course);
+
         return view('courses.edit', compact('course'));
     }
 
     public function update(UpdateCourseRequest $request, Course $course)
     {
-        $data = $request->validated();
+        Gate::authorize('update', $course);
 
-        $course->update($data);
+        $course->update($request->validated());
 
         return redirect()
             ->route('courses.index')
@@ -158,6 +110,8 @@ class CourseController extends Controller
 
     public function destroy(Course $course)
     {
+        Gate::authorize('delete', $course);
+
         $course->delete();
 
         return redirect()

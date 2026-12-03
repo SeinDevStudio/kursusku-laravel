@@ -7,7 +7,9 @@ use App\Http\Controllers\Auth\PasswordResetLinkController;
 use App\Http\Controllers\CourseController;
 use App\Http\Controllers\EnrollmentController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\ParticipantController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\PublicRegistrationController;
 use Illuminate\Support\Facades\Route;
 
 // Public routes
@@ -16,10 +18,11 @@ Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/courses/{course}/availability', [CourseController::class, 'availability'])
     ->name('courses.availability');
 
-Route::resource('enrollments', EnrollmentController::class)->only(['index', 'create', 'store']);
-
-Route::get('/pendaftaran', fn () => redirect()->route('enrollments.create'))
+Route::get('/pendaftaran', [PublicRegistrationController::class, 'create'])
     ->name('registration');
+Route::post('/pendaftaran', [PublicRegistrationController::class, 'store'])
+    ->middleware('throttle:10,1')
+    ->name('registration.store');
 
 // Guest authentication routes
 Route::middleware('guest')->group(function () {
@@ -47,9 +50,21 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password.update');
 });
 
-// Admin-only routes (Course write operations + Admin Dashboard & User Management)
+// Staff routes (Admin & Operator): Course create/edit, Participant create/edit/view, Enrollment
+Route::middleware(['auth', 'active', 'role:admin,operator'])->group(function () {
+    Route::resource('courses', CourseController::class)->only(['create', 'store', 'edit', 'update']);
+
+    Route::get('/participants/{participant}/photo', [ParticipantController::class, 'photo'])
+        ->name('participants.photo');
+    Route::resource('participants', ParticipantController::class)->except(['destroy']);
+
+    Route::resource('enrollments', EnrollmentController::class)->only(['index', 'create', 'store']);
+});
+
+// Admin-only routes (Course/Participant delete + Admin Dashboard & User Management)
 Route::middleware(['auth', 'active', 'role:admin'])->group(function () {
-    Route::resource('courses', CourseController::class)->only(['create', 'store', 'edit', 'update', 'destroy']);
+    Route::resource('courses', CourseController::class)->only(['destroy']);
+    Route::resource('participants', ParticipantController::class)->only(['destroy']);
 
     Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/', [AdminUserController::class, 'dashboard'])->name('dashboard');

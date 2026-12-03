@@ -38,4 +38,30 @@ class Course extends Model
             ->withPivot('status')
             ->withTimestamps();
     }
+
+    public function registeredCount(): int
+    {
+        if (array_key_exists('registered_count', $this->attributes)) {
+            return (int) $this->attributes['registered_count'];
+        }
+
+        return $this->enrollments()
+            ->where('status', 'registered')
+            ->count();
+    }
+
+    public function remainingQuota(): int
+    {
+        return max(0, (int) $this->quota - $this->registeredCount());
+    }
+
+    public function isFull(): bool
+    {
+        return $this->remainingQuota() <= 0;
+    }
+
+    public function isAvailableForRegistration(): bool
+    {
+        return $this->status === 'open' && !$this->isFull();
+    }
 }

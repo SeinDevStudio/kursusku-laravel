@@ -46,7 +46,7 @@
                     <span class="badge bg-light text-dark border px-3 py-2 fw-medium rounded-pill">
                         {{ $courses->total() }} Kursus Terdaftar
                     </span>
-                    @if (auth()->user()?->isAdmin())
+                    @if (auth()->user()?->isStaff())
                         <a href="{{ route('courses.create') }}" class="btn-red">
                             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
@@ -127,7 +127,9 @@
                                     @endif
                                 </td>
                                 <td class="text-center text-nowrap">
-                                    <span class="quota-tag">{{ $course->quota }} orang</span>
+                                    <span class="quota-tag">
+                                        {{ $course->remainingQuota() }}/{{ $course->quota }} kursi
+                                    </span>
                                 </td>
                                 <td class="text-nowrap">
                                     <span class="d-inline-flex align-items-center gap-1 text-secondary">
@@ -151,10 +153,12 @@
                                         <a href="{{ route('courses.show', $course) }}" class="btn btn-sm btn-outline-secondary" title="Lihat Detail">
                                             Detail
                                         </a>
-                                        @if (auth()->user()?->isAdmin())
+                                        @if (auth()->user()?->isStaff())
                                             <a href="{{ route('courses.edit', $course) }}" class="btn btn-sm btn-outline-warning text-dark" title="Edit Kursus">
                                                 Edit
                                             </a>
+                                        @endif
+                                        @if (auth()->user()?->isAdmin())
                                             <form action="{{ route('courses.destroy', $course) }}" method="POST" class="d-inline" onsubmit="return confirm('Apakah Anda yakin ingin menghapus kursus {{ $course->name }} ({{ $course->code }})?');">
                                                 @csrf
                                                 @method('DELETE')

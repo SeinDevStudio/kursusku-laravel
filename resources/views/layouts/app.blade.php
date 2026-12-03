@@ -27,7 +27,7 @@
                     <ul class="footer-nav-links justify-content-center justify-content-md-end">
                         <li><a href="{{ route('home') }}">Beranda</a></li>
                         <li><a href="{{ route('courses.index') }}">Daftar Kursus</a></li>
-                        <li><a href="{{ route('enrollments.create') }}">Pendaftaran</a></li>
+                        <li><a href="{{ route('registration') }}">Pendaftaran</a></li>
                     </ul>
                 </div>
             </div>

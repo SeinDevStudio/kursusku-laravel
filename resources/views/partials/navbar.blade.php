@@ -15,11 +15,11 @@
                 <li class="nav-item">
                     <a class="nav-link {{ request()->routeIs('courses.*') ? 'active' : '' }}" href="{{ route('courses.index') }}">Daftar Kursus</a>
                 </li>
-                <li class="nav-item">
-                    <a class="nav-link {{ request()->routeIs('enrollments.*') || request()->routeIs('registration') ? 'active' : '' }}" href="{{ route('enrollments.create') }}">Pendaftaran</a>
-                </li>
 
                 @guest
+                    <li class="nav-item">
+                        <a class="nav-link {{ request()->routeIs('registration*') ? 'active' : '' }}" href="{{ route('registration') }}">Pendaftaran</a>
+                    </li>
                     <li class="nav-item ms-lg-2 mt-2 mt-lg-0">
                         <a class="btn-red py-2 px-3" href="{{ route('login') }}">
                             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -31,9 +31,22 @@
                 @endguest
 
                 @auth
+                    @if (auth()->user()->isStaff())
+                        <li class="nav-item">
+                            <a class="nav-link {{ request()->routeIs('participants.*') ? 'active' : '' }}" href="{{ route('participants.index') }}">Peserta</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {{ request()->routeIs('enrollments.*') ? 'active' : '' }}" href="{{ route('enrollments.index') }}">Enrollment</a>
+                        </li>
+                    @else
+                        <li class="nav-item">
+                            <a class="nav-link {{ request()->routeIs('registration*') ? 'active' : '' }}" href="{{ route('registration') }}">Pendaftaran</a>
+                        </li>
+                    @endif
+
                     @if (auth()->user()->isAdmin())
                         <li class="nav-item">
-                            <a class="nav-link {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}" href="{{ route('admin.dashboard') }}">Admin Dashboard</a>
+                            <a class="nav-link {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}" href="{{ route('admin.dashboard') }}">Admin Panel</a>
                         </li>
                         <li class="nav-item">
                             <a class="nav-link {{ request()->routeIs('admin.users.*') ? 'active' : '' }}" href="{{ route('admin.users.index') }}">User Management</a>
@@ -48,6 +61,13 @@
                         <a class="nav-link dropdown-toggle d-inline-flex align-items-center gap-2 text-white" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
                             <span class="nav-user-badge">{{ auth()->user()->initials }}</span>
                             <span>{{ auth()->user()->name }}</span>
+                            @if (auth()->user()->isAdmin())
+                                <span class="badge bg-danger text-white" style="font-size: 0.68rem;">ADMIN</span>
+                            @elseif (auth()->user()->isOperator())
+                                <span class="badge bg-warning text-dark" style="font-size: 0.68rem;">OPERATOR</span>
+                            @else
+                                <span class="badge bg-secondary text-white" style="font-size: 0.68rem;">USER</span>
+                            @endif
                         </a>
                         <ul class="dropdown-menu dropdown-menu-end dropdown-menu-dark shadow">
                             @if (auth()->user()->isAdmin())
